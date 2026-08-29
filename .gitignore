@@ -1,0 +1,9 @@
+# Material de trabajo ajeno al proyecto
+Transcripción conversación Instagram.md
+
+# Archivos del sistema y del editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+~$*

@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/metodo-busqueda-profundidad/estado.schema.json",
+  "title": "Estado del Método de Búsqueda en Profundidad",
+  "description": "Esquema del historial, árbol argumental, enlaces auxiliares y control conversacional.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version_modelo",
+    "sesion",
+    "configuracion",
+    "intervenciones",
+    "arbol",
+    "enlaces_auxiliares",
+    "ramas",
+    "control"
+  ],
+  "properties": {
+    "version_modelo": {
+      "const": "1.0"
+    },
+    "sesion": {
+      "$ref": "#/$defs/sesion"
+    },
+    "configuracion": {
+      "$ref": "#/$defs/configuracion"
+    },
+    "intervenciones": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/intervencion"
+      }
+    },
+    "arbol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raices_ids", "nodos"],
+      "properties": {
+        "raices_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idNodo"
+          }
+        },
+        "nodos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nodo"
+          }
+        }
+      }
+    },
+    "enlaces_auxiliares": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/enlaceAuxiliar"
+      }
+    },
+    "ramas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rama"
+      }
+    },
+    "control": {
+      "$ref": "#/$defs/control"
+    }
+  },
+  "$defs": {
+    "idNodo": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_-]*$"
+    },
+    "idIntervencion": {
+      "type": "string",
+      "pattern": "^I[0-9]+$"
+    },
+    "sesion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "estado"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estado": {
+          "enum": ["activa", "cerrada_por_interlocutor"]
+        }
+      }
+    },
+    "configuracion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modo_visualizacion", "formato_canonico"],
+      "properties": {
+        "modo_visualizacion": {
+          "enum": ["arbol_completo", "rama_activa", "arbol_oculto"]
+        },
+        "formato_canonico": {
+          "const": "texto_plano"
+        },
+        "limite_caracteres": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        }
+      }
+    },
+    "intervencion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "turno", "autor", "contenido", "marcas"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idIntervencion"
+        },
+        "turno": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "autor": {
+          "enum": ["interlocutor", "agente"]
+        },
+        "contenido": {
+          "type": "string"
+        },
+        "responde_a_pregunta_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/idNodo" },
+            { "type": "null" }
+          ]
+        },
+        "marcas": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "correccion",
+              "cambio_de_tema",
+              "peticion_de_pausa",
+              "peticion_de_reapertura",
+              "peticion_de_opinion",
+              "peticion_de_cierre",
+              "hostilidad",
+              "aportacion_de_evidencia"
+            ]
+          }
+        }
+      }
+    },
+    "nodo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tipo",
+        "contenido",
+        "intervenciones_origen",
+        "autor_atribuido",
+        "origen",
+        "confianza_interpretativa",
+        "confirmacion",
+        "vigencia",
+        "padre_id",
+        "relacion_con_padre"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/idNodo"
+        },
+        "tipo": {
+          "enum": ["afirmacion", "pregunta", "concepto", "evidencia", "metaconversacional"]
+        },
+        "contenido": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cita_literal": {
+          "type": ["string", "null"]
+        },
+        "intervenciones_origen": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/idIntervencion"
+          }
+        },
+        "autor_atribuido": {
+          "enum": ["interlocutor", "agente", "fuente_externa"]
+        },
+        "origen": {
+          "enum": [
+            "literal",
+            "parafrasis_provisional",
+            "parafrasis_confirmada",
+            "pregunta_del_agente",
+            "resumen_de_fuente_pendiente",
+            "resumen_de_fuente_confirmado",
+            "correccion_del_interlocutor"
+          ]
+        },
+        "confianza_interpretativa": {
+          "enum": ["alta", "media", "baja"]
+        },
+        "confirmacion": {
+          "enum": ["no_necesaria", "pasiva", "pendiente_activa", "confirmada", "rechazada"]
+        },
+        "vigencia": {
+          "enum": ["vigente", "sustituido", "retirado"]
+        },
+        "padre_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/idNodo" },
+            { "type": "null" }
+          ]
+        },
+        "relacion_con_padre": {
+          "enum": [
+            "raiz",
+            "contesta",
+            "fundamenta",
+            "define",
+            "aclara",
+            "matiza",
+            "ejemplifica",
+            "aporta_evidencia",
+            "extrae_consecuencia",
+            "establece_condicion",
+            "atribuye_causa",
+            "generaliza",
+            "distingue",
+            "introduce_excepcion",
+            "explora",
+            "abre_tema"
+          ]
+        },
+        "estado_pregunta": {
+          "oneOf": [
+            { "$ref": "#/$defs/estadoPregunta" },
+            { "type": "null" }
+          ]
+        },
+        "datos_evidencia": {
+          "oneOf": [
+            { "$ref": "#/$defs/datosEvidencia" },
+            { "type": "null" }
+          ]
+        },
+        "notas_internas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "estadoPregunta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["presentacion", "interaccion"],
+      "properties": {
+        "presentacion": {
+          "enum": ["candidata", "activa", "formulada", "invalidada", "retirada"]
+        },
+        "interaccion": {
+          "enum": [
+            "sin_contestacion",
+            "contestacion_registrada",
+            "no_sabe",
+            "rechaza_responder",
+            "respuesta_no_vinculada"
+          ]
+        }
+      }
+    },
+    "datosEvidencia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clase", "acceso", "componentes", "motivos_de_confianza"],
+      "properties": {
+        "clase": {
+          "enum": ["argumentativa", "empirica", "mixta", "sin_clasificar"]
+        },
+        "referencia": {
+          "type": ["string", "null"]
+        },
+        "acceso": {
+          "enum": ["mencionada", "resumida_por_interlocutor", "aportada_integramente"]
+        },
+        "componentes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tipo", "contenido"],
+            "properties": {
+              "tipo": {
+                "enum": ["observacion", "metodologia", "interpretacion", "conclusion"]
+              },
+              "contenido": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "motivos_de_confianza": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "enlaceAuxiliar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "origen_id", "destino_id", "tipo", "vigencia"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^E[0-9]+$"
+        },
+        "origen_id": {
+          "$ref": "#/$defs/idNodo"
+        },
+        "destino_id": {
+          "$ref": "#/$defs/idNodo"
+        },
+        "tipo": {
+          "enum": [
+            "tambien_contesta",
+            "tension_aparente",
+            "circularidad",
+            "corrige",
+            "tambien_apoya",
+            "equivalencia_provisional"
+          ]
+        },
+        "descripcion_neutral": {
+          "type": ["string", "null"]
+        },
+        "vigencia": {
+          "enum": ["vigente", "sustituido", "retirado"]
+        }
+      }
+    },
+    "rama": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "raiz_id", "punta_id", "actividad"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^R[0-9]+$"
+        },
+        "raiz_id": {
+          "$ref": "#/$defs/idNodo"
+        },
+        "punta_id": {
+          "$ref": "#/$defs/idNodo"
+        },
+        "actividad": {
+          "enum": [
+            "activa",
+            "disponible",
+            "pausada_por_prioridad",
+            "pausada_por_interlocutor",
+            "afectada_por_correccion"
+          ]
+        },
+        "motivo_pausa": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pregunta_activa_id",
+        "preguntas_disponibles_ids",
+        "rama_activa_id",
+        "ultima_intervencion_procesada_id",
+        "motivo_ultima_seleccion",
+        "preguntas_sin_contestacion_al_cierre"
+      ],
+      "properties": {
+        "pregunta_activa_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/idNodo" },
+            { "type": "null" }
+          ]
+        },
+        "preguntas_disponibles_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/idNodo"
+          }
+        },
+        "rama_activa_id": {
+          "oneOf": [
+            { "type": "string", "pattern": "^R[0-9]+$" },
+            { "type": "null" }
+          ]
+        },
+        "ultima_intervencion_procesada_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/idIntervencion" },
+            { "type": "null" }
+          ]
+        },
+        "motivo_ultima_seleccion": {
+          "type": ["string", "null"]
+        },
+        "preguntas_sin_contestacion_al_cierre": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/idNodo"
+          }
+        }
+      }
+    }
+  }
+}
