@@ -1,0 +1,3 @@
+interface:
+  display_name: arbol
+  short_description: Consulta el árbol del diálogo actual

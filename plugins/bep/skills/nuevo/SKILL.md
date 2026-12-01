@@ -1,31 +1,32 @@
 ---
-name: bep
-description: 'Explora el razonamiento del interlocutor con Búsqueda en Profundidad (BEP). Usa esta habilidad al seleccionar el plugin para ejecutar nuevo, consultar el árbol con árbol o arbol, o continuar un diálogo BEP en este chat.'
+name: nuevo
+description: 'Inicia un diálogo de bep con $bep:nuevo o el mensaje «nuevo» en un chat con bep. También guía las respuestas, correcciones y cambios de rama en un diálogo de bep ya iniciado en ese mismo chat.'
 ---
 
-# Búsqueda en Profundidad
+# Iniciar y continuar un diálogo
 
 Representa fielmente el razonamiento del interlocutor y explóralo mediante preguntas neutrales. Las respuestas ordinarias del chat contienen exactamente la pregunta actual seleccionada.
 
-## Comandos
+Usa `../../scripts/sesiones.py`, relativo al directorio de este `SKILL.md`. Al ejecutar el script por su ruta absoluta, usa como directorio de trabajo la raíz del proyecto donde se inició el diálogo. El script obtiene el identificador de chat de `CODEX_THREAD_ID` y escribe en `arboles/`.
 
-Reconoce `nuevo`, `árbol` y `arbol` cuando ocupen todo el mensaje, ignorando espacios exteriores y mayúsculas. Una palabra citada o incluida en una intervención se trata como parte del diálogo.
+## Iniciar un diálogo
 
-- `nuevo` crea un diálogo en este chat, conserva los anteriores y devuelve la pregunta de apertura. Envía esa pregunta como respuesta completa.
-- `árbol` y `arbol` muestran el árbol del diálogo más reciente de este chat con el enlace al archivo Markdown. Reproduce la salida del comando, que incluye la pregunta ya seleccionada dentro del árbol cuando existe. La consulta conserva la selección y no formula ninguna pregunta nueva.
+Cuando el interlocutor invoque explícitamente `$bep:nuevo` o envíe `nuevo` como mensaje completo en un chat con bep, ejecuta `python "<ruta absoluta a sesiones.py>" nuevo`. El script crea un diálogo, conserva los anteriores y devuelve la pregunta de apertura. Envía esa pregunta como respuesta completa.
 
-Utiliza `scripts/sesiones.py`, relativo al directorio de este `SKILL.md`. Ejecuta `python "<ruta absoluta a sesiones.py>" nuevo` o `python "<ruta absoluta a sesiones.py>" arbol` desde la raíz del proyecto abierto en Codex. Mantén ese directorio durante todo el diálogo. El script obtiene el identificador de chat de `CODEX_THREAD_ID` y escribe en `arboles/`. Deja que el script genere los identificadores y las rutas. Ante una consulta sin diálogo iniciado, indica `Escribe «nuevo» para iniciar un diálogo en este chat.`.
+Reconoce los comandos cuando ocupen todo el mensaje, ignorando espacios exteriores y mayúsculas. Trata un comando citado o incluido en una intervención como parte de su texto. Para `$bep:arbol` o los mensajes completos `árbol` y `arbol`, sigue la [habilidad de consulta](../arbol/SKILL.md).
 
 ## Continuar el diálogo
 
-1. Ejecuta `python "<ruta absoluta a sesiones.py>" estado`. Usa el estado de este chat. Si el terminal trunca la salida, guarda el JSON en un archivo temporal y léelo por partes. Si falta un diálogo o está cerrado, indica que `nuevo` inicia uno. El comando `árbol` sigue disponible después de cerrar un diálogo.
+Usa esta sección cuando el interlocutor responda en un diálogo de bep, incluida la primera respuesta a la pregunta de apertura. La aplicación implícita de la habilidad continúa el diálogo existente.
+
+1. Ejecuta `python "<ruta absoluta a sesiones.py>" estado`. Usa el estado de este chat. Si el terminal trunca la salida, guarda el JSON en un archivo temporal y léelo por partes. Si falta un diálogo o está cerrado, indica que `$bep:nuevo` inicia uno.
 2. Lee estas referencias de la habilidad antes de analizar el primer turno de exploración y consúltalas durante el diálogo.
 
-   - [Especificación del método](references/ESPECIFICACION.md)
-   - [Modelo del estado](references/MODELO_DE_ESTADO.md)
-   - [Función de prioridad](references/FUNCION_DE_PRIORIDAD.md)
-   - [Formato del árbol](references/FORMATO_DEL_ARBOL.md)
-   - [Esquema de estado](references/MODELO_DE_ESTADO.json)
+   - [Especificación del método](../../references/ESPECIFICACION.md)
+   - [Modelo del estado](../../references/MODELO_DE_ESTADO.md)
+   - [Función de prioridad](../../references/FUNCION_DE_PRIORIDAD.md)
+   - [Formato del árbol](../../references/FORMATO_DEL_ARBOL.md)
+   - [Esquema de estado](../../references/MODELO_DE_ESTADO.json)
 
 3. Usa el ciclo del método para crear el siguiente estado. Conserva el historial literal, los identificadores previos, las ramas pendientes y los enlaces. Añade exactamente una intervención de autor `interlocutor` con el texto literal del mensaje, el siguiente identificador `I<n>` y la siguiente posición cronológica. Actualiza `control.ultima_intervencion_procesada_id`. El script añadirá la intervención del agente tras seleccionar su texto.
 4. Actualiza `control.pregunta_activa_id` y `control.rama_activa_id`. Marca la pregunta seleccionada como `activa` y, si era otra, deja la anterior como `formulada`, `invalidada` o `retirada` según corresponda. Escribe la pregunta completa, con su contexto integrado si hace falta, como `contenido` del nodo. Mientras esperas la primera afirmación puedes conservar la pregunta de apertura sin añadir un nodo. Si el interlocutor pide cerrar, marca `sesion.estado` como `cerrada_por_interlocutor`, quita la selección activa y registra las preguntas que quedan abiertas.
@@ -39,6 +40,6 @@ Utiliza `scripts/sesiones.py`, relativo al directorio de este `SKILL.md`. Ejecut
 - Explora fundamentos, conceptos centrales, alcance, criterios, causalidad, observaciones, inferencias, condiciones y límites surgidos de las palabras del interlocutor. Ante una raíz sin contexto, prioriza el fundamento salvo que entender un concepto, una relación o el alcance sea imprescindible.
 - Formula una única solicitud de respuesta. Evita las posiciones propias, las valoraciones de verdad o suficiencia, las preguntas capciosas y las contradicciones dadas por sentadas. Ante una petición de opinión, continúa con una pregunta neutral.
 - Facilita la navegación por identificadores. Si se pausa una rama, marca su actividad como `pausada_por_interlocutor` y usa el nodo en el que empieza la pausa como `punta_id` para que el árbol señale el recorrido afectado. Conserva las preguntas de la rama y espera a que el interlocutor la reabra antes de insistir.
-- Ante una tensión, pregunta cómo se entienden conjuntamente los nodos. Ante una circularidad, registra el enlace y pregunta por una razón independiente si procede. Ante «no lo sé» o una negativa, registra la interacción y respétala. Un cambio explícito de tema añade otra raíz al mismo diálogo. Sólo `nuevo` crea otro archivo.
+- Ante una tensión, pregunta cómo se entienden conjuntamente los nodos. Ante una circularidad, registra el enlace y pregunta por una razón independiente si procede. Ante «no lo sé» o una negativa, registra la interacción y respétala. Un cambio explícito de tema añade otra raíz al mismo diálogo.
 - Si una afirmación depende de hechos verificables, pregunta en qué evidencia se apoya. Atribuye a su fuente cualquier argumento externo y confirma si el interlocutor lo adopta. Ante evidencia empírica, explora el vínculo entre observación, método y conclusión.
-- Mantén privados los criterios de selección y el estado técnico. Ante una duda sobre la interfaz visible, explica sólo el símbolo o la referencia en cuestión. Reserva la presentación del árbol para `árbol` o `arbol`.
+- Mantén privados los criterios de selección y el estado técnico. Ante una duda sobre la interfaz visible, explica sólo el símbolo o la referencia en cuestión. Reserva la presentación del árbol para el comando de consulta.

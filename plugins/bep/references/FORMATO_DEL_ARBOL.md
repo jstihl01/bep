@@ -231,7 +231,7 @@ Si el interlocutor quiere revisar el historial de una corrección, el agente pod
 
 El turno ordinario muestra únicamente la pregunta seleccionada. Su texto coincide con la pregunta marcada `▶` en el archivo Markdown de la sesión.
 
-El comando `árbol` o `arbol` muestra el archivo guardado con su enlace. La consulta conserva los nodos, la pregunta y la rama activos.
+El comando `$bep:arbol` muestra el archivo guardado con su enlace. La consulta conserva los nodos, la pregunta y la rama activos.
 
 ## 10. Contenido del archivo
 
@@ -260,7 +260,7 @@ Las raíces se separan visualmente:
 
 ## 12. Cierre solicitado
 
-El agente confirma el cierre en el chat. Las preguntas abiertas siguen en el Markdown de la sesión y se consultan con `árbol`.
+El agente confirma el cierre en el chat. Las preguntas abiertas siguen en el Markdown de la sesión y se consultan con `$bep:arbol`.
 
 ## 13. Contenido que permanece interno
 
@@ -305,5 +305,5 @@ La explicación se limitará a facilitar la comprensión del árbol o de las pre
 10. La consulta del Markdown conserva el estado.
 11. El árbol omite valoraciones de verdad, suficiencia o calidad argumental.
 12. Los identificadores aparecen siempre que el árbol sea visible.
-13. El árbol se muestra en el chat bajo el comando `árbol` o `arbol`.
+13. El árbol se muestra en el chat al consultar `$bep:arbol`.
 14. Las explicaciones de la interfaz visible se limitan a facilitar la navegación.

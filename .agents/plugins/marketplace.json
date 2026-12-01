@@ -1,7 +1,7 @@
 {
   "name": "bep-local",
   "interface": {
-    "displayName": "Búsqueda en Profundidad"
+    "displayName": "bep"
   },
   "plugins": [
     {

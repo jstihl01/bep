@@ -1,4 +1,4 @@
-"""Guarda los diálogos de BEP y publica sus árboles Markdown en el proyecto."""
+"""Guarda los diálogos de bep y sus árboles Markdown en el proyecto."""
 
 import argparse
 from collections import defaultdict
@@ -15,7 +15,7 @@ from uuid import UUID, uuid4
 
 PREGUNTA_INICIAL = "¿Qué idea o afirmación quieres explorar?"
 MENSAJE_CIERRE = "Diálogo cerrado."
-SIN_DIALOGO = "Escribe «nuevo» para iniciar un diálogo en este chat."
+SIN_DIALOGO = "Usa `$bep:nuevo` para iniciar un diálogo en este chat."
 NOTA = (
     "Esta es una representación provisional de lo que has expresado. "
     "Puedes corregir o matizar cualquier punto. "
@@ -257,7 +257,7 @@ def ejecutar(accion, propuesta):
     try:
         chat_id = str(UUID(os.environ["CODEX_THREAD_ID"]))
     except (KeyError, ValueError) as error:
-        raise ErrorSesion("Ejecuta BEP desde un chat local de Codex.") from error
+        raise ErrorSesion("Usa bep desde un chat local de Codex.") from error
 
     directorio = Path.cwd() / "arboles"
     base = directorio / ".bep.sqlite3"
