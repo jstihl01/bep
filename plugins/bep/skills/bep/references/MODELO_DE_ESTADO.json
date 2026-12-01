@@ -8,7 +8,6 @@
   "required": [
     "version_modelo",
     "sesion",
-    "configuracion",
     "intervenciones",
     "arbol",
     "enlaces_auxiliares",
@@ -17,13 +16,10 @@
   ],
   "properties": {
     "version_modelo": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "sesion": {
       "$ref": "#/$defs/sesion"
-    },
-    "configuracion": {
-      "$ref": "#/$defs/configuracion"
     },
     "intervenciones": {
       "type": "array",
@@ -86,23 +82,6 @@
         },
         "estado": {
           "enum": ["activa", "cerrada_por_interlocutor"]
-        }
-      }
-    },
-    "configuracion": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["modo_visualizacion", "formato_canonico"],
-      "properties": {
-        "modo_visualizacion": {
-          "enum": ["arbol_completo", "rama_activa", "arbol_oculto"]
-        },
-        "formato_canonico": {
-          "const": "texto_plano"
-        },
-        "limite_caracteres": {
-          "type": ["integer", "null"],
-          "minimum": 1
         }
       }
     },

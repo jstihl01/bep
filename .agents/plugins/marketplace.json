@@ -1,0 +1,20 @@
+{
+  "name": "bep-local",
+  "interface": {
+    "displayName": "Búsqueda en Profundidad"
+  },
+  "plugins": [
+    {
+      "name": "bep",
+      "source": {
+        "source": "local",
+        "path": "./plugins/bep"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

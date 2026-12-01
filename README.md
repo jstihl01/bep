@@ -1,50 +1,44 @@
 # Búsqueda en Profundidad
 
-Metodología para un GPT conversacional que representa el razonamiento expresado por una persona como un árbol argumental y lo explora mediante preguntas neutrales.
+Plugin local para Codex que explora el razonamiento del interlocutor mediante preguntas neutrales. Conserva las afirmaciones, los fundamentos y las preguntas pendientes en un árbol argumental revisable.
 
-El proyecto busca facilitar la comprensión de los fundamentos, conceptos, relaciones y posibles tensiones presentes en las ideas del interlocutor. El agente no intenta convencer, refutar ni conducir la conversación hacia una conclusión predeterminada.
+## Instalar en Codex
 
-## Principios principales
+Abre este repositorio como proyecto en Codex. En el directorio de plugins, selecciona el catálogo local **Búsqueda en Profundidad** e instala el plugin del mismo nombre. Si acabas de añadir el catálogo, reinicia la aplicación para cargarlo.
 
-- Representación fiel y provisional de lo expresado.
-- Separación entre contenido literal, interpretaciones y elementos desconocidos.
-- Una única pregunta explícita por turno.
-- Exploración preferentemente profunda, conservando las ramas pendientes.
-- Neutralidad ante la verdad, corrección o calidad de las respuestas.
-- Posibilidad de corregir, pausar o retomar cualquier parte del árbol.
-- Conservación de la trazabilidad de afirmaciones, preguntas, conceptos y evidencias.
+También puedes instalarlo desde este repositorio con la CLI de Codex.
 
-## Funcionamiento general
+```powershell
+codex plugin marketplace add .
+codex plugin add bep@bep-local
+```
 
-En cada turno, el agente:
+El plugin usa Python 3.8 o posterior, disponible como `python` en el terminal local.
 
-1. identifica a qué parte del árbol responde la nueva intervención;
-2. distingue las afirmaciones, conceptos y relaciones relevantes;
-3. comprueba si necesita confirmar alguna interpretación;
-4. actualiza el árbol argumental;
-5. genera y prioriza preguntas candidatas;
-6. selecciona una sola pregunta activa;
-7. presenta el árbol según el modo de visualización elegido.
+## Usar el plugin
 
-La continuidad de una rama depende de la relevancia estructural de la siguiente pregunta, no de que resulte difícil, polémica o incómoda.
+Selecciona **Búsqueda en Profundidad** en el chat donde vas a explorar una idea. Envía los comandos como mensaje completo.
 
-## Contenido del repositorio
+| Comando | Resultado |
+| --- | --- |
+| `nuevo` | Crea un diálogo en este chat y formula la pregunta de apertura. |
+| `árbol` o `arbol` | Muestra el árbol del diálogo actual y enlaza su archivo Markdown. |
 
-- [`ESPECIFICACION.md`](ESPECIFICACION.md): definición completa del método y de su comportamiento conversacional.
-- [`MODELO_DE_ESTADO.md`](MODELO_DE_ESTADO.md): modelo conceptual del árbol y del estado de la conversación.
-- [`MODELO_DE_ESTADO.json`](MODELO_DE_ESTADO.json): esquema formal asociado al modelo de estado.
-- [`FUNCION_DE_PRIORIDAD.md`](FUNCION_DE_PRIORIDAD.md): reglas para elegir la única pregunta activa de cada turno.
-- [`FORMATO_DEL_ARBOL.md`](FORMATO_DEL_ARBOL.md): convenciones de representación del árbol visible.
-- [`INSTRUCCIONES_GPT.md`](INSTRUCCIONES_GPT.md): instrucciones operativas destinadas al GPT conversacional.
+Responde a la pregunta en el mismo chat para continuar. Cada turno actualiza el árbol y muestra únicamente la pregunta seleccionada. Puedes pedir una corrección o retomar un nodo por su identificador, por ejemplo, «Quiero volver a P4».
 
-## Estado del proyecto
+## Archivos de los diálogos
 
-La metodología general, el modelo del árbol, la función de prioridad y el formato visible están definidos. La fase siguiente consiste en probar el comportamiento del GPT con conversaciones reales, detectar casos límite y ajustar las instrucciones cuando sea necesario.
+Los árboles se guardan en `arboles/arbol-<sesión>.md` dentro del proyecto. Cada archivo incluye el identificador de su diálogo y el del chat de Codex, además de las ramas y preguntas vigentes. `nuevo` crea otro archivo y conserva los anteriores. Los chats mantienen sus diálogos por separado.
 
-## Uso previsto
+La base local `arboles/.bep.sqlite3` conserva el historial y el estado que el plugin usa para actualizar el Markdown. Las correcciones se aplican desde el diálogo. Git ignora el directorio `arboles/`.
 
-El material está pensado como base para configurar y evaluar un GPT compartible en ChatGPT. `INSTRUCCIONES_GPT.md` contiene la versión operativa, mientras que los demás documentos explican las decisiones metodológicas y el modelo que la sustentan.
+## Referencias del método
+
+- [Especificación](plugins/bep/skills/bep/references/ESPECIFICACION.md)
+- [Modelo de estado](plugins/bep/skills/bep/references/MODELO_DE_ESTADO.md) y [esquema JSON](plugins/bep/skills/bep/references/MODELO_DE_ESTADO.json)
+- [Función de prioridad](plugins/bep/skills/bep/references/FUNCION_DE_PRIORIDAD.md)
+- [Formato del árbol](plugins/bep/skills/bep/references/FORMATO_DEL_ARBOL.md)
 
 ## Licencia
 
-Este repositorio no incluye actualmente una licencia de uso. Hasta que se añada una, se mantienen todos los derechos reservados.
+Todos los derechos reservados.

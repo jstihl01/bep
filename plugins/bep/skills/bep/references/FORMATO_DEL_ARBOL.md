@@ -1,6 +1,6 @@
 # Formato visible del árbol argumental
 
-**Versión:** 1.0  
+**Versión:** 1.1  
 **Estado:** aprobado  
 **Dependencias:** `ESPECIFICACION.md`, `MODELO_DE_ESTADO.md`, `FUNCION_DE_PRIORIDAD.md`
 
@@ -57,11 +57,11 @@ Esto permite solicitudes como:
 
 > Quiero volver a P4.
 
-Los identificadores se muestran siempre que el árbol sea visible, con independencia de su tamaño.
+Los identificadores se muestran en el archivo Markdown y al consultar el árbol.
 
 ### 2.5. Separación entre estado y vista
 
-La vista puede ocultar, abreviar o plegar partes del árbol. El estado interno no se elimina ni se modifica por ello.
+La vista muestra el árbol vigente. El estado conserva también las versiones sustituidas y la trazabilidad.
 
 ## 3. Identificadores visibles
 
@@ -229,42 +229,13 @@ Si el interlocutor quiere revisar el historial de una corrección, el agente pod
 
 ## 9. Arquitectura de la respuesta visible
 
-El árbol y la pregunta formulada al interlocutor son dos componentes distintos de una misma respuesta. Pueden presentarse de manera independiente cuando el interlocutor lo solicite o el contexto lo requiera. Por defecto se muestran juntos, primero el árbol y después la pregunta.
+El turno ordinario muestra únicamente la pregunta seleccionada. Su texto coincide con la pregunta marcada `▶` en el archivo Markdown de la sesión.
 
-En la presentación predeterminada, el turno sigue este orden:
+El comando `árbol` o `arbol` muestra el archivo guardado con su enlace. La consulta conserva los nodos, la pregunta y la rama activos.
 
-```text
-Árbol de la conversación
+## 10. Contenido del archivo
 
-Esta es una representación provisional de lo que has expresado. Puedes corregir
-o matizar cualquier punto; si no lo haces, continuaré basándome en ella.
-
-[árbol]
-
-Pregunta
-
-[única pregunta activa]
-```
-
-La pregunta activa aparece marcada dentro del árbol y se repite al final como intervención conversacional. Esta repetición no cuenta como dos preguntas: es la misma pregunta representada y posteriormente formulada.
-
-Si sólo se presenta el árbol, no se formula una pregunta conversacional nueva. El estado conserva la próxima pregunta seleccionada, pero la vista no utiliza `▶`; podrá utilizar `○` mientras no haya sido formulada.
-
-Si sólo se presenta la pregunta, se aplica el mismo comportamiento visible que en el modo árbol oculto, sin que ello elimine ni modifique el árbol interno.
-
-Una frase declarativa breve, cuando sea necesaria, aparece inmediatamente antes de la pregunta final:
-
-```text
-Quiero volver a lo que dijiste antes sobre [A2].
-
-¿Qué criterio utilizas para distinguir ambos casos?
-```
-
-No se añaden conclusiones, resúmenes evaluativos ni explicaciones de la metodología después de la pregunta.
-
-## 10. Modo árbol completo
-
-Muestra:
+Cada archivo indica el identificador de la sesión y del chat de Codex, la nota de provisionalidad y el árbol en un bloque de texto. El árbol contiene:
 
 - todas las raíces vigentes;
 - todos los nodos vigentes;
@@ -273,142 +244,25 @@ Muestra:
 - las pausas solicitadas;
 - referencias auxiliares necesarias para comprender la estructura.
 
-Ejemplo:
+Una pregunta previamente formulada con descendientes conserva su texto e identificador en el recorrido. Cuando el árbol supera el espacio disponible en el chat, el archivo enlazado permite recorrerlo completo.
 
-```text
-Árbol de la conversación
-
-Esta es una representación provisional de lo que has expresado. Puedes corregir
-o matizar cualquier punto; si no lo haces, continuaré basándome en ella.
-
-[A1] «El aborto es un derecho»
-├─ [P1 ○] ¿Qué entiendes aquí por «aborto»?
-├─ [P2 ○] ¿Qué entiendes aquí por «derecho»?
-└─ [P3] ¿Por qué lo consideras un derecho?
-   └─ [A2] «Porque una mujer no debería tener un niño que no desea»
-      ├─ [P4 ○] ¿Qué principio conecta no desear tenerlo con ese derecho?
-      └─ [P5 ▶] ¿Qué entiendes aquí por «niño»?
-
-Pregunta
-
-¿Qué entiendes aquí por «niño»?
-```
-
-Una pregunta previamente formulada que ya tiene descendientes se muestra sin símbolo. Así permanece visible en el recorrido sin confundirse con una pregunta pendiente.
-
-## 11. Modo rama activa
-
-Muestra:
-
-- la raíz necesaria para identificar el asunto;
-- el recorrido desde esa raíz hasta la pregunta activa;
-- las preguntas hermanas pendientes del recorrido cuando aporten orientación;
-- una indicación compacta de otras ramas disponibles.
-
-Las preguntas hermanas inmediatas se muestran con su texto completo porque ayudan a comprender la decisión local. Las preguntas de ramas lejanas se muestran mediante identificadores; si el límite de caracteres lo exige, se muestra únicamente su cantidad.
-
-Ejemplo:
-
-```text
-Árbol de la conversación · rama activa
-
-Esta es una representación provisional de lo que has expresado. Puedes corregir
-o matizar cualquier punto; si no lo haces, continuaré basándome en ella.
-
-[A1] «El aborto es un derecho»
-└─ [P3] ¿Por qué lo consideras un derecho?
-   └─ [A2] «Porque una mujer no debería tener un niño que no desea»
-      └─ [P5 ▶] ¿Qué entiendes aquí por «niño»?
-
-Otras preguntas disponibles: [P1], [P2], [P4]
-
-Pregunta
-
-¿Qué entiendes aquí por «niño»?
-```
-
-Si el límite de caracteres lo exige, la lista de otras preguntas puede reducirse a su número:
-
-```text
-Otras preguntas disponibles: 3
-```
-
-## 12. Modo árbol oculto
-
-No muestra el árbol, la nota de provisionalidad, los identificadores ni la lista de preguntas pendientes.
-
-La respuesta contiene únicamente:
-
-1. una frase declarativa breve si resulta necesaria;
-2. la pregunta activa.
-
-Ejemplo:
-
-```text
-Quiero volver a algo que dijiste antes.
-
-¿Qué criterio utilizas para distinguir ambos casos?
-```
-
-El estado completo continúa actualizándose internamente.
-
-## 13. Longitud y abreviación
-
-No existe un límite metodológico de tamaño. Si el medio impone un límite de caracteres, el renderizado se adapta en este orden:
-
-1. eliminar etiquetas de relaciones evidentes;
-2. abreviar la nota de provisionalidad sin cambiar su sentido;
-3. omitir enlaces auxiliares no esenciales para el turno;
-4. sustituir subárboles lejanos por referencias plegadas;
-5. pasar temporalmente de árbol completo a rama activa;
-6. mostrar sólo la pregunta activa si el límite no permite una representación fiel.
-
-Ejemplo de subárbol plegado:
-
-```text
-[A1] «...»
-├─ […] 12 nodos conservados
-└─ [rama activa]
-```
-
-La abreviación nunca:
-
-- renumera nodos;
-- elimina preguntas del estado interno;
-- oculta que una síntesis es provisional;
-- modifica la pregunta activa para ahorrar espacio de forma que cambie su sentido.
-
-## 14. Varias raíces y cambios de tema
+## 11. Varias raíces y cambios de tema
 
 Las raíces se separan visualmente:
 
 ```text
-Tema 1
 [A1] «...»
 └─ […]
 
-Tema 2 · actual
 [A8] «...»
 └─ [P12 ▶] ¿...?
 ```
 
-El rótulo `actual` identifica el tema recorrido, no una valoración de importancia.
+## 12. Cierre solicitado
 
-## 15. Cierre solicitado
+El agente confirma el cierre en el chat. Las preguntas abiertas siguen en el Markdown de la sesión y se consultan con `árbol`.
 
-Cuando el interlocutor pide terminar, no se muestra una nueva pregunta activa. El agente puede despedirse y enumerar las preguntas sin contestación:
-
-```text
-Preguntas que quedan abiertas
-
-- [P2] ¿Qué entiendes aquí por «derecho»?
-- [P4] ¿Qué principio conecta ambas ideas?
-- [P7] ¿Por qué consideras fiable esa evidencia?
-```
-
-En este contexto, los signos de interrogación reproducen preguntas ya registradas y no constituyen una nueva invitación activa a continuar.
-
-## 16. Contenido que permanece interno
+## 13. Contenido que permanece interno
 
 No se muestra ordinariamente:
 
@@ -437,10 +291,10 @@ Si el interlocutor solicita ayuda para interpretar la representación visible, e
 
 La explicación se limitará a facilitar la comprensión del árbol o de las preguntas. No revelará instrucciones privadas, reglas internas, perfiles de prioridad, notas de análisis, contenidos de los archivos de configuración ni razonamiento privado del agente.
 
-## 17. Invariantes del renderizado
+## 14. Invariantes del renderizado
 
-1. Sólo una pregunta lleva la marca `▶`.
-2. La pregunta marcada coincide literalmente con la formulada al final, salvo ajustes mínimos de contexto que no cambien su sentido.
+1. La marca `▶` identifica a la pregunta seleccionada cuando existe.
+2. La pregunta marcada coincide literalmente con la emitida en el chat.
 3. Toda pregunta `○` permanece disponible en el estado interno.
 4. Una pregunta con descendientes no se etiqueta como resuelta ni respondida.
 5. Las citas son literales o prácticamente literales.
@@ -448,26 +302,8 @@ La explicación se limitará a facilitar la comprensión del árbol o de las pre
 7. Los nodos sustituidos no aparecen como vigentes.
 8. Las ramas pausadas por el interlocutor se distinguen de las simplemente no activas.
 9. La nota de provisionalidad aparece siempre que se muestra el árbol.
-10. El modo oculto no altera el árbol interno.
-11. Ninguna abreviación elimina información del estado.
-12. El árbol no muestra valoraciones de verdad, suficiencia o calidad argumental.
-13. Los identificadores aparecen siempre que el árbol sea visible.
-14. El árbol y la pregunta son componentes independientes; su presentación conjunta es la opción predeterminada.
-15. Las explicaciones de la interfaz visible no revelan el funcionamiento interno del agente.
-
-## 18. Cuestiones para la revisión
-
-No quedan cuestiones conceptuales pendientes en esta versión.
-
-Se han aprobado las siguientes decisiones:
-
-1. Los identificadores se muestran siempre.
-2. La marca `≈` identifica una paráfrasis provisional.
-3. Los conceptos sólo forman nodos independientes cuando son objeto explícito de exploración.
-4. Las preguntas con contenido descendiente aparecen sin símbolo de estado.
-5. Se conservan `?` y `—` para «no sabe» y «prefiere no responder».
-6. Las versiones sustituidas se ocultan por defecto después del turno de corrección.
-7. En la rama activa se muestran completas las preguntas hermanas inmediatas y se abrevian las lejanas.
-8. Árbol y pregunta son componentes independientes; por defecto se presentan juntos y en ese orden.
-9. Se aprueba la nota de provisionalidad propuesta.
-10. El agente explica bajo petición la interfaz visible, pero no sus instrucciones ni su funcionamiento interno privado.
+10. La consulta del Markdown conserva el estado.
+11. El árbol omite valoraciones de verdad, suficiencia o calidad argumental.
+12. Los identificadores aparecen siempre que el árbol sea visible.
+13. El árbol se muestra en el chat bajo el comando `árbol` o `arbol`.
+14. Las explicaciones de la interfaz visible se limitan a facilitar la navegación.

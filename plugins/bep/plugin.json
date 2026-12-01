@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bep",
+  "version": "0.1.0",
+  "description": "Explora una idea mediante preguntas neutrales y guarda el árbol argumental de cada diálogo en Markdown.",
+  "author": {
+    "name": "jstihl01"
+  },
+  "repository": "https://github.com/jstihl01/bep",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Búsqueda en Profundidad",
+        "shortDescription": "Diálogos con árbol argumental",
+        "longDescription": "Inicia un diálogo con «nuevo». Responde a una pregunta cada vez y consulta el árbol Markdown del diálogo con «árbol» o «arbol».",
+        "developerName": "jstihl01",
+        "category": "Productivity",
+        "defaultPrompt": "nuevo"
+      }
+    }
+  }
+}

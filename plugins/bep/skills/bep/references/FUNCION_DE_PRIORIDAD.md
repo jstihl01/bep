@@ -69,7 +69,7 @@ Si la corrección es inequívoca, se aplica directamente y la selección contin�
 
 ### 4.4. Cierre solicitado
 
-Si el interlocutor solicita terminar, no se selecciona una nueva pregunta activa. El agente se despide y enumera las preguntas sin contestación conforme a la especificación.
+Si el interlocutor solicita terminar, el agente registra el cierre y deja la selección activa vacía. Las preguntas abiertas siguen disponibles en el Markdown.
 
 ## 5. Etapa 2: elegibilidad
 

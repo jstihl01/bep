@@ -1,6 +1,6 @@
 # Modelo del árbol y del estado conversacional
 
-**Versión:** 1.0  
+**Versión:** 1.1  
 **Estado:** aprobado  
 **Esquema asociado:** `MODELO_DE_ESTADO.json`
 
@@ -13,7 +13,7 @@ El estado se divide en cuatro capas:
 1. **Historial literal:** conserva las intervenciones originales.
 2. **Árbol argumental:** contiene unidades interpretables y preguntas.
 3. **Enlaces auxiliares:** registra relaciones que un árbol estricto no puede mostrar sin duplicar contenido.
-4. **Control conversacional:** identifica la pregunta activa, las preguntas disponibles, las ramas pausadas y el modo de visualización.
+4. **Control conversacional:** identifica la pregunta activa, las preguntas disponibles y las ramas pausadas.
 
 Esta separación impide confundir lo que el interlocutor dijo con la interpretación del agente y evita que una contestación registrada se interprete como validación o clausura de una rama.
 
@@ -221,14 +221,13 @@ Una tensión aparente se registra como enlace neutral entre los nodos afectados.
 
 El estado global conserva:
 
-- `pregunta_activa_id`: exactamente una durante un turno ordinario, o ninguna antes de comenzar y después de un cierre solicitado;
+- `pregunta_activa_id`: exactamente una durante la exploración, o ninguna mientras se espera la primera afirmación o después de un cierre solicitado;
 - `preguntas_disponibles_ids`: preguntas candidatas o formuladas susceptibles de volver a ser seleccionadas;
 - `rama_activa_id`;
-- `modo_visualizacion`: completo, rama activa u oculto;
 - `sesion`: activa o cerrada por petición del interlocutor;
 - `ultima_intervencion_procesada_id`;
 - `motivo_ultima_seleccion`: explicación interna y breve de por qué se eligió la pregunta activa;
-- `preguntas_sin_contestacion_al_cierre`: lista utilizada sólo si el interlocutor termina la sesión.
+- `preguntas_sin_contestacion_al_cierre`: lista registrada al cerrar el diálogo, consultable en el árbol.
 
 El motivo de selección se define estructuralmente aquí, pero sus criterios se establecerán en la función de prioridad.
 
@@ -243,7 +242,6 @@ El agente puede:
 - actualizar estados de presentación, interacción, vigencia o actividad;
 - sustituir nodos conservando la trazabilidad;
 - cambiar la pregunta y la rama activas;
-- cambiar el modo de visualización;
 - cerrar la sesión únicamente a petición del interlocutor.
 
 El agente no puede:
@@ -269,8 +267,8 @@ En cada turno, el estado se actualiza de forma transaccional:
 7. recalcular las ramas afectadas;
 8. seleccionar una pregunta y una rama activas;
 9. comprobar los invariantes;
-10. guardar el nuevo estado;
-11. generar la representación visible, si corresponde.
+10. guardar el nuevo estado y actualizar el archivo Markdown de la sesión;
+11. formular únicamente la pregunta activa en el chat.
 
 Si la comprobación de invariantes falla, el agente deberá corregir el estado antes de responder y no ocultar la inconsistencia mediante el renderizado.
 
